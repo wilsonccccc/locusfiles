@@ -73,30 +73,38 @@ agents working on or with this repository: [AGENTS.md](AGENTS.md) and [llms.txt]
 
 We asked the same 10 frozen questions through Locus and through the reference filesystem MCP server
 (`@modelcontextprotocol/server-filesystem`), in Claude Code with model `claude-sonnet-5-5` and the client's built-in
-tools off in both arms.
+tools off in both arms. This was a benchmark of Locus 0.2.0 (not 0.2.1 or later), on one 658-file public corpus, with
+the same ten English questions run twice and two AI scorers with partial blinding. It has not been independently
+reproduced.
 
-- **Descriptive names** (corpus 1: rust-lang/rfcs `text/`, 658 files, two runs, two blind scorers): same accuracy as
-  the reference filesystem server. Locus names the source file path about twice as often (44 of 46 expected paths
-  against 23 of 46), with 30% fewer tool calls. It is about a quarter slower and 15% pricier per question.
-- **The same files renamed `doc-NNNN.md`** (corpus 1b: pre-registered, two runs, two blind scorers who agree on all
-  40 correctness scores): Locus answered 9.5 and 10 of 10 correctly, the filesystem server 7 and 5.5. For 20
-  questions per arm: 70 tool calls against 4,693, $1.53 of model cost against $13.16, 4.9 minutes against 55.
+- **Descriptive names** (corpus 1: rust-lang/rfcs `text/`, 658 files, two runs, two AI scorers with partial
+  blinding): similar scores to the reference filesystem server (19 against 19.5 of 20; the order changes under strict
+  scoring). Locus names the source file path about twice as often
+  (44 of 46 expected paths against 23 of 46), with 30% fewer tool calls. It is about a quarter slower and 15% pricier
+  per question.
+- **The same files renamed `doc-NNNN.md`** (corpus 1b: questions and rule frozen before the runs, two runs, two AI
+  scorers with partial blinding who agree on all 40 correctness scores): Locus answered 9.5 and 10 of 10 correctly,
+  the filesystem server 7 and 5.5. For 20 questions per arm: 70 tool calls against 4,693, $1.53 of model cost against
+  $13.16, 4.9 minutes against 55.
 
 The renaming was deliberate; real folders sit between the two corpora. English only, one corpus, 10 questions. This is
 not a comparison with Claude Code's own Grep/Read. The cost is the AI model's token cost, not a Locus price.
-Protocol, key, blind sheets, scores and scripts: [benchmarks/headtohead-2026-12-09](benchmarks/headtohead-2026-12-09/).
+Protocol, key, anonymised answer sheets, scores and scripts:
+[benchmarks/headtohead-2026-12-09](benchmarks/headtohead-2026-12-09/).
 
 **Languages (search only).** On the public Belebele benchmark, the default local model puts the right passage in the
 top 5 for 82–97% of questions in 25 of the 26 languages tested (900 questions each); Hebrew 88.6%, Amharic 69%. Clean
 text, not messy files: [benchmarks/multilingual-2026-12-09](benchmarks/multilingual-2026-12-09/).
 
 <p align="center">
-<img src="benchmarks/multilingual-2026-12-09/wordcloud.png" alt="Word cloud of the 26 languages tested. Each word's height is proportional to its Belebele recall@5 with Locus's default local model, from 69.2% for Amharic to 97.1% for English." width="720">
+<img src="benchmarks/multilingual-2026-12-09/bars.png" alt="Horizontal bar chart of Belebele recall@5 for the 26 languages tested, sorted from English at 97.1% down to Amharic at 69.2%, with Hebrew at 88.6%. Each bar has a 95% interval whisker, and a diamond marks the score when the question is asked in that language but the passages are in English." width="640">
+<br><em>retrieval only, public passages, default local model; not your files</em>
 </p>
 
 ## Quick start for non-experts
 
-Tested on one Mac (Apple silicon) and a clean Linux x86_64 container (no MCP client session there); Windows is not verified.
+Tested on one Mac (Apple silicon) and a clean Linux x86_64 container (no MCP client session there). For Windows, see
+[Does it work on Windows or Linux?](#does-it-work-on-windows-or-linux)
 
 1. **Install `uv`**, the tool that installs Locus and brings its own Python
    ([official instructions](https://docs.astral.sh/uv/getting-started/installation/)). On a Mac, open Terminal and run
@@ -120,6 +128,10 @@ Tested on one Mac (Apple silicon) and a clean Linux x86_64 container (no MCP cli
 
 Then ask your assistant: *"Using Locus, what did I decide about pricing?"* Assistants do not always call Locus by
 themselves, so naming it in the question helps.
+
+Tried it? Whether it worked or stopped, [one short form](https://github.com/yonilev2003/locusfiles/issues/new?template=i-tried-it.yml)
+tells us what to fix (it is a public GitHub issue, so please send no file names). If it helped, a star on this
+repository helps others find it.
 
 ### What Locus can and cannot see
 
@@ -378,7 +390,7 @@ not a final answer. Run by us; not replicated by anyone else.
 - macOS (Apple silicon) was tested on one machine in a clean-install run on 2026-11-15. On Linux (arm64, Debian 13)
   the test suite (no failures, 8 tests skipped; it needs `procps` and a raised open-file limit) and a clean
   install of the wheel passed inside a container on 2026-11-17, one run: not a real Linux machine, not x86_64, and
-  no assistant was tried there. Windows is not verified by us.
+  no assistant was tried there. Windows: the command-line install, indexing, search and refusal were tested on one Windows 10 machine, and a nightly CI journey test and a smoke test on pushes to main pass on windows-latest. The unit-test suite still has failures on Windows (the job is non-blocking), and connecting an AI assistant on Windows has not been tested yet.
 - A file can contain text written to steer an assistant. Locus labels results as untrusted file content. That is a
   request to the model, not a barrier.
 - The default model was chosen among 8 settings on the same dataset it is reported on, so its benchmark numbers are
@@ -445,14 +457,14 @@ were published under. Summary, not legal advice; the binding text is the [LICENS
 
 **Status.** Early software. No independent security audit: the data-flow statements come from our own AI-assisted
 reading of the source on 2026-11-14. Linux was tried inside a container (the tests and a clean install,
-2026-11-17) and on GitHub's Ubuntu runner (the install-to-answer journey, 2026-11-18). On GitHub's Windows runner the same journey passed once (2026-11-18), but about 200 of the repository's own tests fail on Windows and have not been sorted yet, so Windows is not verified as supported.
+2026-11-17) and on GitHub's Ubuntu runner (the install-to-answer journey, 2026-11-18). Windows: the command-line install, indexing, search and refusal were tested on one Windows 10 machine, and a nightly CI journey test and a smoke test on pushes to main pass on windows-latest. The unit-test suite still has failures on Windows (the job is non-blocking), and connecting an AI assistant on Windows has not been tested yet.
 
 </details>
 
 ## Try it on the demo folder
 
 ```text
-$ uv tool install --python 3.12 "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.1"
+$ uv tool install --python 3.12 "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.2"
                                                       # about 530 MB on disk, no account, no API key
 $ locus index tests/fixtures/demo-vault               # from a clone of this repository
 seen=21 indexed=21 skipped=0 removed=0 chunks=22 errors=0
@@ -484,13 +496,18 @@ any FAIL line.
 
 `uv` installs its own Python, so you do not need one first. The command below installs the current release:
 `uv tool install --python 3.12 "locusfiles[local]"`. To install from this repository
-instead, the commands name the release tag `@v0.2.1`, so you get that release and not whatever the default branch
-holds later (`pipx install "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.1"` works if you
+instead, the commands name the release tag `@v0.2.2`, so you get that release and not whatever the default branch
+holds later (`pipx install "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.2"` works if you
 already have Python 3.11 or newer). To run the server without installing it:
-`uvx --from "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.1" locusfiles serve`
+`uvx --from "locusfiles[local] @ git+https://github.com/yonilev2003/locusfiles@v0.2.2" locusfiles serve`
 (`locusfiles` is an alias of `locus`).
 
 **Upgrading from 0.1.x.** Version 0.2.0 changed the default on-device model to `intfloat/multilingual-e5-small`. A collection records the model that built it, so an index built with the old default (`BAAI/bge-small-en-v1.5`) stops with a message that names the fix. Either keep the old model (`LOCUS_EMBEDDER=local` and `LOCUS_LOCAL_MODEL=BAAI/bge-small-en-v1.5`) or index into a new collection (`LOCUS_COLLECTION=<new name>`). An index built by 0.2.0 or later needs neither.
+
+**Upgrading an existing install.** Running a plain `uv tool install "locusfiles[local]"` again over an older install
+can leave the old version in place (uv answers that the tool is already installed). To move to the newest release, run
+`uv tool install --reinstall "locusfiles[local]"` (or `uv tool upgrade locusfiles`), then check the result with
+`locus --version` and restart your AI app.
 
 The `local` extra runs the embedding model with ONNX Runtime. The default model is
 `intfloat/multilingual-e5-small` (MIT licence, about 100 languages): the whole environment is about
@@ -516,7 +533,7 @@ prints the `claude mcp add` line with your settings filled in.
 Tested on one Mac (Apple silicon, macOS). On Linux (arm64, Debian 13), the test suite (no failures, 8 tests skipped)
 and a clean install of the wheel passed inside a container on 2026-11-17 (one run; running the suite needs `procps`
 and more open files than a container's default of 1024). That is not a real Linux machine, not x86_64, and no
-assistant was tried there. Windows is not verified.
+assistant was tried there. Windows: the command-line install, indexing, search and refusal were tested on one Windows 10 machine, and a nightly CI journey test and a smoke test on pushes to main pass on windows-latest. The unit-test suite still has failures on Windows (the job is non-blocking), and connecting an AI assistant on Windows has not been tested yet.
 
 ## Connect your assistant
 
@@ -806,9 +823,8 @@ Yes, from version 0.2.1 (Apache-2.0). Versions published before 0.2.1 keep the l
 [Licence](#licence).
 
 ### Does it work on Windows or Linux?
-It was tested on one Mac. The install-to-answer journey (17 checks) also passed on GitHub's Ubuntu and Windows runners (x86_64, one run on
-2026-11-18) and in a Debian arm64 container. About 200 of the repository's own tests fail on Windows and have not
-been sorted yet, so Windows is not verified as supported.
+It was tested on one Mac. The install-to-answer journey (17 checks) also passed on GitHub's Ubuntu runner (x86_64, one run on
+2026-11-18) and in a Debian arm64 container. Windows: the command-line install, indexing, search and refusal were tested on one Windows 10 machine, and a nightly CI journey test and a smoke test on pushes to main pass on windows-latest. The unit-test suite still has failures on Windows (the job is non-blocking), and connecting an AI assistant on Windows has not been tested yet.
 
 ### Does it work with Hebrew and other languages?
 The default on-device model, `intfloat/multilingual-e5-small`, covers about 100 languages. See [Install](#install) for

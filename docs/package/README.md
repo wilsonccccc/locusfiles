@@ -36,9 +36,14 @@ Other extras: `voyage` or `openai` to embed with your own provider key, and `loc
 2026-11-17): `BAAI/bge-m3`, `intfloat/multilingual-e5-base` and local model folders; the default
 `multilingual-e5-small` (which Locus adds itself) and `multilingual-e5-large` use the default route.
 
+Upgrading an existing install: running a plain `uv tool install "locusfiles[local]"` again can leave the old version in
+place (uv answers that the tool is already installed). Run `uv tool install --reinstall "locusfiles[local]"` (or
+`uv tool upgrade locusfiles`), then check the result with `locus --version`.
+
 Tested on one Mac (Apple silicon, macOS). On Linux (arm64, Debian 13), the test suite (no failures, 8 tests skipped;
 it needs `procps` and a raised open-file limit) and a clean install passed inside a container on 2026-11-17 (one
-run); that is not a real Linux machine, not x86_64, and no assistant was tried there. On GitHub's Windows runner the same journey passed once (2026-11-18), but about 200 of the repository's own tests fail on Windows and have not been sorted yet, so Windows is not verified as supported.
+run); that is not a real Linux machine, not x86_64, and no assistant was tried there.
+Windows: the command-line install, indexing, search and refusal were tested on one Windows 10 machine, and a nightly CI journey test and a smoke test on pushes to main pass on windows-latest. The unit-test suite still has failures on Windows (the job is non-blocking), and connecting an AI assistant on Windows has not been tested yet.
 
 ## First search
 

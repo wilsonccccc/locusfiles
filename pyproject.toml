@@ -23,6 +23,33 @@ dependencies = [
   "pypdfium2>=4.30",
   "python-docx>=1.1",
 ]
+keywords = [
+  "mcp",
+  "mcp-server",
+  "model-context-protocol",
+  "semantic-search",
+  "vector-search",
+  "embeddings",
+  "local-first",
+  "file-search",
+  "citations",
+  "chromadb",
+]
+# No `License ::` classifier: PEP 639 forbids one next to the `license` expression above (tests/test_licence.py).
+# No `Operating System ::` classifier: the metadata makes no OS claim; the README says what was tested where.
+# Python 3.11 is the floor and the Linux test job; 3.12 is what the install docs use and is exercised by the journey,
+# smoke and OS-matrix workflows. 3.13 only gets an install smoke, so it is not listed.
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Indexing",
+]
 
 [project.urls]
 Homepage = "https://locusfiles.tech"

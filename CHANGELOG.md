@@ -5,6 +5,22 @@ is `locus`). Versions follow [Semantic Versioning](https://semver.org/); while t
 0, a minor release may change behaviour and says so here. The version has one source:
 `__version__` in `src/locus/__init__.py`.
 
+## [0.2.2] - unreleased
+
+README and package metadata only; no code change.
+
+- The PyPI page and the README now say how to move an existing install to the newest release
+  (`uv tool install --reinstall "locusfiles[local]"` or `uv tool upgrade locusfiles`, then `locus --version`) and state
+  what was and was not tested on Windows.
+- The package metadata gains keywords and trove classifiers (development status, audience, Python 3.11 and 3.12,
+  topics). It deliberately carries no `License ::` classifier (the `Apache-2.0` licence expression is the source) and
+  no `Operating System ::` classifier.
+- The README shows the multilingual retrieval chart, labelled as retrieval only on public passages, and describes the
+  head-to-head benchmark's scope more carefully: Locus 0.2.0, one 658-file corpus, the same ten English questions run
+  twice, two AI scorers with partial blinding, not independently reproduced.
+- The version string (`__version__`, `server.json`) moves to 0.2.2 so the new PyPI page and metadata can be published.
+  The plugin under `plugins/` stays pinned to 0.2.1.
+
 ## [0.2.1] - 2026-12-10
 
 Update with `uv tool upgrade locusfiles` (or
