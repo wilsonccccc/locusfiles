@@ -17,7 +17,7 @@ body:
     id: os
     attributes:
       label: Operating system
-      description: For example macOS 15 Apple silicon, Ubuntu 24.04, Windows 11.
+      description: For example macOS 15 Apple silicon, Ubuntu 24.04, Windows 10 or 11.
     validations:
       required: true
   - type: input
@@ -25,6 +25,8 @@ body:
     attributes:
       label: Locus version
       description: Output of `locus --version` (for example locus 0.2.0).
+    validations:
+      required: true
   - type: dropdown
     id: assistant
     attributes:
@@ -94,6 +96,19 @@ body:
         - I did not use it enough to say
     validations:
       required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How did you find Locus Files? (optional)
+      options:
+        - A friend or colleague
+        - LinkedIn
+        - A directory or list (mcpservers.org, Glama, an awesome list)
+        - Reddit
+        - Discord
+        - Hacker News
+        - GitHub search
+        - Other
   - type: textarea
     id: stopped
     attributes:
