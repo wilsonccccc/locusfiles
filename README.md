@@ -76,6 +76,8 @@ Then, in Claude Code, `/mcp` should show `locus` as Connected. Ask: *"Using Locu
 <img src="docs/assets/architecture-light.svg" alt="Your folder is parsed, chunked and embedded on your machine into a local store in ~/.locus. Your MCP client asks locus serve, which returns the top matches with file path, chunk number and text." width="880">
 </picture>
 
+**Demo video** (English, 47 seconds): [docs/assets/locus-demo-en.mp4](docs/assets/locus-demo-en.mp4). GitHub plays it in the browser.
+
 ## More install notes
 
 If `uv` is not found, open a new window. If `locus` is not found, run `uv tool update-shell` and open a new
