@@ -149,6 +149,28 @@ Checked against the code of version 0.2.0 on 2026-11-14, by reading the source; 
 - **In every mode,** search results (chunk text, excerpts, file paths and names) go to the AI app you use and on to its
   model provider. That is the feature.
 
+## Security
+
+Locus is careful by default, and we wrote down every default with its place in the code. This is our own reading of
+the source, not an independent audit.
+
+- **Only what you name.** Nothing is indexed until you point `locus index` at a folder. The home folder is refused,
+  `~/Downloads` is closed by default, and a built-in deny-list leaves out keys, passwords and browser profiles by name
+  and place.
+- **Credentials are checked three times:** when indexing, on every read, and in search results. A file whose text
+  looks like a credential is refused; a search hit keeps its path while its text is withheld. The check is
+  rule-based; it is not a guarantee that every secret is detected.
+- **The assistant cannot read arbitrary files.** `locus_read_file` reads only files already in the index and refuses
+  everything else (exit code 4). Symbolic links are not followed; pipes, sockets and devices are never opened.
+- **One command stops it.** `locus pause` stops every file tool at once; `locus resume` turns them back on.
+- **An audit log without your text.** By default it records paths and counts, never file contents.
+- **Results are labelled untrusted.** A file can contain text written to steer an assistant; Locus marks results as
+  file content, which is a request to the model, not a barrier.
+- **No usage telemetry from the index:** Chroma's telemetry is switched off in the code.
+
+Every default, where it is set and how to change it: [docs/safety-defaults.md](docs/safety-defaults.md). Known limits
+and how to report a problem: [SECURITY.md](SECURITY.md).
+
 ## Your data on disk, and how to erase it
 
 `~/.locus` (or `LOCUS_DATA_DIR`; `%USERPROFILE%\.locus` on Windows) holds the index. It is readable text:
